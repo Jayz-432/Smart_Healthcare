@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Smart Healthcare Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1524;
+    --bg3: #141929;
+    --card: #161d2e;
+    --card2: #1c2540;
+    --border: rgba(99,179,237,0.12);
+    --border2: rgba(99,179,237,0.22);
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --accent3: #34d399;
+    --red: #f87171;
+    --orange: #fb923c;
+    --yellow: #fbbf24;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --glow: rgba(56,189,248,0.15);
+    --font-display: 'DM Serif Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── BACKGROUND GRID ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(56,189,248,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: drift 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift { to { transform: translate(400px, 300px); } }
+
+  /* ─── LAYOUT ─── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* ─── HEADER ─── */
+  header {
+    padding: 20px 0 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,14,26,0.9);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .header-inner {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 20px rgba(56,189,248,0.3);
+  }
+
+  .logo-text h1 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .logo-text span {
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .nav-tabs {
+    display: flex; gap: 4px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .nav-tab {
+    padding: 8px 18px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    border-radius: 7px;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .nav-tab:hover { color: var(--text); background: var(--card); }
+  .nav-tab.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 56px 0 40px;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(56,189,248,0.1);
+    border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 30px;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    background: var(--accent3);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.2;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 70%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    color: var(--text2);
+    max-width: 560px;
+    margin: 0 auto 32px;
+    font-size: 1rem;
+  }
+
+  /* ─── STATS BAR ─── */
+  .stats-bar {
+    display: flex; justify-content: center; gap: 40px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .stat { text-align: center; }
+  .stat-num { font-family: var(--font-display); font-size: 1.8rem; color: var(--accent); }
+  .stat-label { font-size: 0.78rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* ─── MAIN CARD ─── */
+  .main-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 32px;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.4);
+  }
+
+  .card-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .card-header-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .card-header h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--text);
+  }
+
+  .card-header p {
+    font-size: 0.8rem;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  .card-body { padding: 28px; }
+
+  /* ─── SYMPTOM INPUT ─── */
+  .symptom-search-wrap {
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  .symptom-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 14px 56px 14px 18px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .symptom-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.12);
+  }
+
+  .symptom-input::placeholder { color: var(--text3); }
+
+  .add-btn {
+    position: absolute; right: 10px; top: 50%;
+    transform: translateY(-50%);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 8px;
+    width: 36px; height: 36px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 20px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .add-btn:hover { transform: translateY(-50%) scale(1.05); box-shadow: 0 4px 16px rgba(56,189,248,0.4); }
+
+  /* ─── AUTOCOMPLETE ─── */
+  .autocomplete-list {
+    position: absolute;
+    top: calc(100% + 6px); left: 0; right: 0;
+    background: var(--card2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    z-index: 50;
+    max-height: 220px;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    display: none;
+  }
+
+  .autocomplete-list.show { display: block; }
+
+  .ac-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s, color 0.15s;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .ac-item:last-child { border-bottom: none; }
+  .ac-item:hover { background: var(--bg3); color: var(--accent); }
+  .ac-item::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+
+  /* ─── SELECTED SYMPTOMS ─── */
+  .symptoms-pills {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 24px;
+    min-height: 40px;
+  }
+
+  .pill {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(56,189,248,0.1);
+    border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 20px;
+    padding: 6px 12px 6px 14px;
+    font-size: 0.82rem;
+    color: var(--accent);
+    font-weight: 500;
+    animation: pillIn 0.2s ease;
+  }
+
+  @keyframes pillIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .pill-remove {
+    background: none; border: none; cursor: pointer;
+    color: var(--text3); font-size: 15px; line-height: 1;
+    padding: 0; display: flex; align-items: center;
+    transition: color 0.15s;
+  }
+
+  .pill-remove:hover { color: var(--red); }
+
+  /* ─── QUICK SYMPTOM BUTTONS ─── */
+  .quick-label {
+    font-size: 0.78rem; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+
+  .quick-grid {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 24px;
+  }
+
+  .quick-btn {
+    padding: 6px 13px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font-body);
+  }
+
+  .quick-btn:hover { background: var(--card2); border-color: var(--border2); color: var(--text); }
+  .quick-btn.active { background: rgba(56,189,248,0.1); border-color: var(--accent); color: var(--accent); }
+
+  /* ─── PATIENT INFO ─── */
+  .info-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px; margin-bottom: 24px;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 0.78rem; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 7px;
+  }
+
+  .field-group input,
+  .field-group select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 9px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field-group input:focus,
+  .field-group select:focus { border-color: var(--accent); }
+
+  .field-group select option { background: var(--bg3); }
+
+  /* ─── ANALYZE BUTTON ─── */
+  .analyze-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    border: none; border-radius: 12px;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    position: relative; overflow: hidden;
+  }
+
+  .analyze-btn::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+
+  .analyze-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(56,189,248,0.35); }
+  .analyze-btn:hover::after { transform: translateX(100%); }
+  .analyze-btn:active { transform: translateY(0); }
+  .analyze-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* ─── LOADING ─── */
+  .loading {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px;
+    gap: 16px;
+  }
+
+  .loading.show { display: flex; }
+
+  .spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text { color: var(--text2); font-size: 0.9rem; }
+
+  /* ─── RESULTS ─── */
+  #results { display: none; }
+  #results.show { display: block; }
+
+  .emergency-banner {
+    background: rgba(248,113,113,0.1);
+    border: 1px solid rgba(248,113,113,0.4);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+
+  .emergency-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+
+  .emergency-text h4 {
+    color: var(--red); font-weight: 600; margin-bottom: 4px; font-size: 1rem;
+  }
+
+  .emergency-text p { color: #fca5a5; font-size: 0.875rem; }
+
+  .severity-bar {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 24px;
+  }
+
+  .severity-label { font-size: 0.78rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .severity-badge {
+    padding: 4px 14px; border-radius: 20px;
+    font-size: 0.8rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+
+  .sev-LOW    { background: rgba(52,211,153,0.15); color: var(--accent3); border: 1px solid rgba(52,211,153,0.3); }
+  .sev-MEDIUM { background: rgba(251,191,36,0.15); color: var(--yellow);  border: 1px solid rgba(251,191,36,0.3); }
+  .sev-HIGH   { background: rgba(251,146,60,0.15); color: var(--orange);  border: 1px solid rgba(251,146,60,0.3); }
+  .sev-CRITICAL { background: rgba(248,113,113,0.15); color: var(--red);  border: 1px solid rgba(248,113,113,0.3); }
+
+  /* ─── DISEASE CARDS ─── */
+  .results-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 28px; }
+
+  .disease-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    animation: cardIn 0.3s ease backwards;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .disease-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+  .disease-card:nth-child(1) { animation-delay: 0.05s; }
+  .disease-card:nth-child(2) { animation-delay: 0.1s; }
+  .disease-card:nth-child(3) { animation-delay: 0.15s; }
+
+  .dc-header {
+    padding: 18px 22px 14px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .dc-title-group { flex: 1; }
+
+  .dc-name {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .dc-meta {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+
+  .dc-match {
+    font-size: 0.75rem; color: var(--text3);
+  }
+
+  .dc-specialist {
+    font-size: 0.72rem;
+    background: rgba(129,140,248,0.1);
+    border: 1px solid rgba(129,140,248,0.25);
+    color: var(--accent2);
+    padding: 2px 9px; border-radius: 10px;
+  }
+
+  .dc-confidence {
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .conf-ring {
+    width: 52px; height: 52px; position: relative;
+    flex-shrink: 0;
+  }
+
+  .conf-ring svg { transform: rotate(-90deg); }
+
+  .conf-ring circle {
+    fill: none;
+    stroke-width: 4;
+  }
+
+  .ring-bg { stroke: var(--border); }
+  .ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+
+  .conf-num {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.65rem; font-weight: 600;
+    color: var(--accent);
+  }
+
+  .dc-chevron { color: var(--text3); font-size: 14px; transition: transform 0.2s; margin-top: 4px; }
+  .dc-chevron.open { transform: rotate(180deg); }
+
+  .dc-body {
+    padding: 0 22px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    border-top: 0px solid var(--border);
+  }
+
+  .dc-body.open {
+    max-height: 600px;
+    padding: 0 22px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .dc-desc {
+    color: var(--text2); font-size: 0.875rem;
+    padding-top: 14px; margin-bottom: 16px;
+    line-height: 1.7;
+  }
+
+  .dc-section { margin-bottom: 14px; }
+
+  .dc-section-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .dc-list {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+
+  .dc-list li {
+    font-size: 0.83rem;
+    color: var(--text2);
+    display: flex; align-items: flex-start; gap: 8px;
+    line-height: 1.5;
+  }
+
+  .dc-list li::before {
+    content: '→';
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 0.8rem;
+  }
+
+  .matched-pills {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+
+  .m-pill {
+    background: rgba(52,211,153,0.1);
+    border: 1px solid rgba(52,211,153,0.25);
+    color: var(--accent3);
+    border-radius: 10px;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  /* ─── GENERAL ADVICE ─── */
+  .advice-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 24px;
+  }
+
+  .advice-title {
+    font-family: var(--font-display);
+    font-size: 1rem; color: var(--text);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .advice-list {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .advice-list li {
+    display: flex; gap: 10px;
+    font-size: 0.875rem; color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .advice-list li::before {
+    content: '✦';
+    color: var(--accent);
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    margin-top: 4px;
+  }
+
+  /* ─── DISCLAIMER ─── */
+  .disclaimer {
+    background: rgba(251,191,36,0.06);
+    border: 1px solid rgba(251,191,36,0.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 32px;
+  }
+
+  .disclaimer-title {
+    font-size: 0.78rem; font-weight: 600;
+    color: var(--yellow);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  .disclaimer p {
+    font-size: 0.8rem;
+    color: var(--text3);
+    line-height: 1.7;
+  }
+
+  /* ─── TABS (SECTIONS) ─── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ─── PROFILE / HISTORY SECTION ─── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+  .form-grid.full { grid-template-columns: 1fr; }
+
+  .field-group textarea {
+    width: 100%; resize: vertical;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 9px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    outline: none;
+    min-height: 80px;
+    transition: border-color 0.2s;
+  }
+
+  .field-group textarea:focus { border-color: var(--accent); }
+
+  .save-btn {
+    padding: 12px 28px;
+    background: linear-gradient(135deg, var(--accent3), #10b981);
+    border: none; border-radius: 10px;
+    color: #fff;
+    font-family: var(--font-body);
+    font-weight: 600; font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .save-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(52,211,153,0.3); }
+
+  /* ─── HISTORY TABLE ─── */
+  .history-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .history-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+
+  .history-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0; margin-top: 5px;
+  }
+
+  .history-content { flex: 1; }
+
+  .history-diseases {
+    font-weight: 500; color: var(--text); font-size: 0.9rem; margin-bottom: 4px;
+  }
+
+  .history-symptoms {
+    font-size: 0.8rem; color: var(--text3); margin-bottom: 6px;
+  }
+
+  .history-date { font-size: 0.75rem; color: var(--text3); }
+
+  /* ─── INFO PAGE ─── */
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+  }
+
+  .info-card-icon { font-size: 28px; margin-bottom: 12px; }
+
+  .info-card h4 {
+    font-family: var(--font-display);
+    font-size: 1rem; color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .info-card p { font-size: 0.85rem; color: var(--text2); line-height: 1.7; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--card2);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 14px 20px;
+    color: var(--text);
+    font-size: 0.875rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    z-index: 200;
+    transform: translateX(120%);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 320px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .toast.show { transform: translateX(0); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 0;
+    text-align: center;
+  }
+
+  footer p {
+    color: var(--text3); font-size: 0.8rem; line-height: 1.7;
+  }
+
+  footer strong { color: var(--text2); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--card2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    .nav-tabs { display: none; }
+    .info-row, .form-grid { grid-template-columns: 1fr; }
+    .stats-bar { gap: 24px; }
+    .dc-header { flex-direction: column; }
+    .header-inner { flex-direction: column; gap: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">🏥</div>
+        <div class="logo-text">
+          <h1>HealthAI Assistant</h1>
+          <span>Preliminary Healthcare Guidance System</span>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" onclick="showSection('diagnose',this)">🔬 Diagnose</button>
+        <button class="nav-tab" onclick="showSection('tips',this)">💡 Tips</button>
+        <button class="nav-tab" onclick="showSection('profile',this)">👤 Profile</button>
+        <button class="nav-tab" onclick="showSection('history',this)">📋 History</button>
+        <button class="nav-tab" onclick="showSection('about',this)">ℹ️ About</button>
+        <a href="admin.html" class="nav-tab" style="text-decoration:none;font-size:0.82rem;">⚙ Admin</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-badge"><span class="dot"></span>AI-Powered · Rule-Based · No External APIs</div>
+      <h2>Describe Your Symptoms,<br><em>Get Instant Guidance</em></h2>
+      <p>Enter your symptoms and our intelligent rule-based engine analyzes over 30 conditions to provide preliminary healthcare guidance.</p>
+      <div class="stats-bar">
+        <div class="stat"><div class="stat-num">30+</div><div class="stat-label">Conditions</div></div>
+        <div class="stat"><div class="stat-num">200+</div><div class="stat-label">Symptoms Mapped</div></div>
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Local Logic</div></div>
+        <div class="stat"><div class="stat-num">0s</div><div class="stat-label">API Latency</div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════ SECTION: DIAGNOSE ══════════════ -->
+    <div id="sec-diagnose" class="section active">
+
+      <div class="main-card">
+        <div class="card-header">
+          <div class="card-header-icon">🔬</div>
+          <div>
+            <h3>Symptom Analyzer</h3>
+            <p>Type or select your symptoms below</p>
+          </div>
+        </div>
+        <div class="card-body">
+
+          <!-- Symptom Input -->
+          <div class="symptom-search-wrap">
+            <input type="text" id="symptomInput" class="symptom-input"
+                   placeholder="Type a symptom (e.g., headache, fever, cough)..."
+                   autocomplete="off">
+            <button class="add-btn" onclick="addSymptomFromInput()" title="Add symptom">+</button>
+            <div id="autocompleteList" class="autocomplete-list"></div>
+          </div>
+
+          <!-- Selected Symptoms -->
+          <div id="symptomPills" class="symptoms-pills">
+            <span style="color:var(--text3);font-size:0.82rem;align-self:center;">Your selected symptoms will appear here…</span>
+          </div>
+
+          <!-- Quick Symptoms -->
+          <div class="quick-label">Quick Add — Common Symptoms</div>
+          <div class="quick-grid" id="quickGrid"></div>
+
+          <!-- Patient Info -->
+          <div class="info-row">
+            <div class="field-group">
+              <label>Age (optional)</label>
+              <input type="number" id="patientAge" placeholder="e.g. 28" min="1" max="120">
+            </div>
+            <div class="field-group">
+              <label>Gender (optional)</label>
+              <select id="patientGender">
+                <option value="">Select gender</option>
+                <option value="MALE">Male</option>
+                <option value="FEMALE">Female</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">
+            ✦ Analyze Symptoms
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading" id="loadingDiv">
+        <div class="spinner"></div>
+        <div class="loading-text">Analyzing your symptoms against our disease database…</div>
+      </div>
+
+      <!-- Results -->
+      <div id="results">
+
+        <!-- Emergency Banner -->
+        <div id="emergencyBanner" class="emergency-banner" style="display:none;">
+          <div class="emergency-icon">🚨</div>
+          <div class="emergency-text">
+            <h4>Seek Immediate Medical Attention</h4>
+            <p id="emergencyText">Your symptoms may indicate a critical condition. Please call emergency services or go to the nearest hospital immediately.</p>
+          </div>
+        </div>
+
+        <!-- Severity -->
+        <div class="severity-bar">
+          <span class="severity-label">Overall Severity:</span>
+          <span id="severityBadge" class="severity-badge sev-LOW">LOW</span>
+          <span id="severityHint" style="font-size:0.8rem;color:var(--text3);margin-left:6px;"></span>
+        </div>
+
+        <!-- Disease Cards -->
+        <div class="results-grid" id="resultsGrid"></div>
+
+        <!-- General Advice -->
+        <div class="advice-card">
+          <div class="advice-title">💡 General Recommendations</div>
+          <ul class="advice-list" id="adviceList"></ul>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+          <div class="disclaimer-title">⚠ Important Disclaimer</div>
+          <p id="disclaimerText"></p>
+        </div>
+
+        <!-- New Analysis Button -->
+        <div style="text-align:center; margin-bottom: 40px;">
+          <button class="save-btn" onclick="resetAnalysis()">↩ Start New Analysis</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══════════════ SECTION: PROFILE ══════════════ -->
+    <div id="sec-profile" class="section">
+      <div class="main-card">
+        <div class="card-header">
+          <div class="card-header-icon">👤</div>
+          <div>
+            <h3>Patient Profile</h3>
+            <p>Save your details for personalized history tracking</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field-group">
+              <label>Full Name *</label>
+              <input type="text" id="pfName" placeholder="Your full name">
+            </div>
+            <div class="field-group">
+              <label>Email *</label>
+              <input type="email" id="pfEmail" placeholder="your@email.com">
+            </div>
+            <div class="field-group">
+              <label>Age *</label>
+              <input type="number" id="pfAge" placeholder="Age" min="1" max="120">
+            </div>
+            <div class="field-group">
+              <label>Gender *</label>
+              <select id="pfGender">
+                <option value="">Select</option>
+                <option value="MALE">Male</option>
+                <option value="FEMALE">Female</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Blood Group</label>
+              <select id="pfBlood">
+                <option value="">Unknown</option>
+                <option>A+</option><option>A-</option>
+                <option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option>
+                <option>O+</option><option>O-</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid full" style="margin-bottom:16px;">
+            <div class="field-group">
+              <label>Known Allergies</label>
+              <textarea id="pfAllergies" placeholder="e.g., Penicillin, Peanuts, Pollen..."></textarea>
+            </div>
+            <div class="field-group">
+              <label>Existing Medical Conditions</label>
+              <textarea id="pfConditions" placeholder="e.g., Diabetes, Hypertension, Asthma..."></textarea>
+            </div>
+          </div>
+          <button class="save-btn" onclick="saveProfile()">💾 Save Profile</button>
+          <span id="profileStatus" style="margin-left:14px;font-size:0.85rem;color:var(--accent3);"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ SECTION: HISTORY ══════════════ -->
+    <div id="sec-history" class="section">
+      <div class="main-card">
+        <div class="card-header">
+          <div class="card-header-icon">📋</div>
+          <div>
+            <h3>Diagnosis History</h3>
+            <p>Your past analyses from this session</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="historyList" class="history-list">
+            <p style="color:var(--text3);text-align:center;padding:32px 0;">No diagnoses yet. Run an analysis to see your history here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- SECTION: TIPS -->
+    <div id="sec-tips" class="section">
+      <div style="margin-bottom:28px;">
+        <div class="hero-badge" style="display:inline-flex;margin-bottom:14px;">Curated Health Guidance</div>
+        <h2 style="font-family:var(--font-display);font-size:1.9rem;margin-bottom:8px;">Health Tips & Wellness</h2>
+        <p style="color:var(--text2);max-width:560px;">Evidence-based tips to help you live healthier.</p>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:24px;" id="tipFilterBtns">
+        <button class="quick-btn active" onclick="filterTips('ALL',this)">All</button>
+        <button class="quick-btn" onclick="filterTips('NUTRITION',this)">Nutrition</button>
+        <button class="quick-btn" onclick="filterTips('EXERCISE',this)">Exercise</button>
+        <button class="quick-btn" onclick="filterTips('HYGIENE',this)">Hygiene</button>
+        <button class="quick-btn" onclick="filterTips('MENTAL_HEALTH',this)">Mental Health</button>
+        <button class="quick-btn" onclick="filterTips('PREVENTION',this)">Prevention</button>
+      </div>
+      <div id="tipsContainer" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;"></div>
+    </div>
+
+    <!-- ══════════════ SECTION: ABOUT ══════════════ -->
+    <div id="sec-about" class="section">
+      <div style="margin-bottom:32px;">
+        <div class="hero-badge" style="display:inline-flex;margin-bottom:16px;">ℹ About This System</div>
+        <h2 style="font-family:var(--font-display);font-size:1.8rem;margin-bottom:10px;">How It Works</h2>
+        <p style="color:var(--text2);max-width:620px;line-height:1.7;">
+          The AI Smart Healthcare Assistant uses a locally implemented rule-based engine to analyze symptoms and match them against a curated medical knowledge base — with no external API calls.
+        </p>
+      </div>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-icon">🧠</div>
+          <h4>Rule-Based Engine</h4>
+          <p>Symptom matching is done using weighted scoring: each symptom is fuzzy-matched against disease profiles. Required symptoms boost confidence, and emergency conditions are prioritized in results.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">🗄️</div>
+          <h4>Knowledge Base</h4>
+          <p>Covers 30+ conditions including common ailments, infectious diseases, metabolic disorders, cardiovascular emergencies, neurological conditions, and mental health concerns.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">💾</div>
+          <h4>MySQL Persistence</h4>
+          <p>All diagnoses are stored in a MySQL database. Registered users can track their full medical history. Anonymous users are tracked by session ID.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">🔒</div>
+          <h4>Privacy First</h4>
+          <p>All analysis is performed locally on your server. No data is sent to third-party AI providers. Your medical data stays within your infrastructure.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">⚡</div>
+          <h4>Spring Boot Backend</h4>
+          <p>Java Spring Boot REST API with JPA/Hibernate for data persistence. CORS-enabled for frontend integration. Structured JSON responses with severity classification.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">⚠️</div>
+          <h4>For Guidance Only</h4>
+          <p>This tool provides preliminary informational guidance only. It is NOT a substitute for professional medical diagnosis. Always consult a qualified healthcare provider.</p>
+        </div>
+      </div>
+
+      <div class="main-card" style="margin-top:32px;">
+        <div class="card-header">
+          <div class="card-header-icon">🏗️</div>
+          <div>
+            <h3>Tech Stack</h3>
+            <p>Full-stack architecture overview</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;text-align:center;">
+            <div>
+              <div style="font-size:32px;margin-bottom:8px;">🌐</div>
+              <div style="font-weight:600;color:var(--text);margin-bottom:4px;">Frontend</div>
+              <div style="font-size:0.82rem;color:var(--text3);">HTML5 · CSS3 · Vanilla JS<br>Responsive · Dark UI</div>
+            </div>
+            <div>
+              <div style="font-size:32px;margin-bottom:8px;">☕</div>
+              <div style="font-weight:600;color:var(--text);margin-bottom:4px;">Backend</div>
+              <div style="font-size:0.82rem;color:var(--text3);">Java 17 · Spring Boot 3<br>REST API · JPA · Lombok</div>
+            </div>
+            <div>
+              <div style="font-size:32px;margin-bottom:8px;">🐬</div>
+              <div style="font-weight:600;color:var(--text);margin-bottom:4px;">Database</div>
+              <div style="font-size:0.82rem;color:var(--text3);">MySQL 8.0<br>Users · Diagnosis Records</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+      <!-- Quick links card -->
+      <div class="main-card" style="margin-top:28px;">
+        <div class="card-header">
+          <div class="card-header-icon">🔗</div>
+          <div>
+            <h3>More Tools</h3>
+            <p>Additional health utilities</p>
+          </div>
+        </div>
+        <div class="card-body" style="display:flex;gap:14px;flex-wrap:wrap;">
+          <a href="calculators.html" style="display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:14px 20px;text-decoration:none;color:var(--text);transition:all 0.2s;"
+             onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'"
+             onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text)'">
+            <span style="font-size:22px;">🧮</span>
+            <div><div style="font-weight:600;font-size:0.9rem;">Health Calculators</div><div style="font-size:0.75rem;color:var(--text3);">BMI, Calories, BP, Heart Rate</div></div>
+          </a>
+          <a href="admin.html" style="display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:14px 20px;text-decoration:none;color:var(--text);transition:all 0.2s;"
+             onmouseover="this.style.borderColor='var(--accent2)';this.style.color='var(--accent2)'"
+             onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text)'">
+            <span style="font-size:22px;">⚙️</span>
+            <div><div style="font-weight:600;font-size:0.9rem;">Admin Dashboard</div><div style="font-size:0.75rem;color:var(--text3);">Stats, Tips, Feedback</div></div>
+          </a>
+        </div>
+      </div>
+
+  </div><!-- /container -->
+</main>
+
+<footer>
+  <div class="container">
+    <p><strong>AI Smart Healthcare Assistant</strong> · Built with Java Spring Boot + MySQL · Rule-Based Engine<br>
+    ⚠ For preliminary guidance only. Not a substitute for professional medical advice.</p>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ──────────────────────────────────────────────────────────
+//  CONFIG
+// ──────────────────────────────────────────────────────────
+const API_BASE = 'http://localhost:8080/api';
+let selectedSymptoms = [];
+let diagnosisHistory = [];
+let sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+let savedUserId = null;
+
+// ──────────────────────────────────────────────────────────
+//  SYMPTOM LIST (for autocomplete + quick buttons)
+// ──────────────────────────────────────────────────────────
+const ALL_SYMPTOMS = [
+  "fever","high fever","mild fever","low-grade fever","chills","sweating","night sweats",
+  "cough","dry cough","wet cough","persistent cough","coughing blood",
+  "runny nose","nasal congestion","sneezing","post-nasal drip",
+  "sore throat","throat pain","hoarse voice",
+  "headache","severe headache","migraine","throbbing pain",
+  "fatigue","weakness","extreme fatigue","tiredness",
+  "body aches","muscle pain","joint pain","joint stiffness","joint swelling",
+  "chest pain","chest tightness","chest pressure",
+  "shortness of breath","difficulty breathing","wheezing","rapid breathing",
+  "nausea","vomiting","diarrhea","constipation","stomach cramps","abdominal pain",
+  "lower right abdominal pain","bloating","loss of appetite","heartburn","regurgitation",
+  "rash","skin rash","itchy skin","hives","dry skin","skin flaking","blisters",
+  "dizziness","lightheadedness","vertigo","fainting",
+  "blurred vision","red eyes","eye pain","eye discharge","watery eyes",
+  "ear pain","ear pressure","hearing loss",
+  "frequent urination","burning urination","blood in urine","dark urine",
+  "weight loss","weight gain","excessive thirst","excessive hunger",
+  "jaundice","pale skin","cold hands and feet",
+  "back pain","lower back pain","neck stiffness","facial pain",
+  "confusion","memory problems","difficulty concentrating","numbness",
+  "tingling","weakness on one side","facial drooping","difficulty speaking",
+  "persistent sadness","loss of interest","anxiety","panic attacks","irritability",
+  "loss of taste","loss of smell","swollen lymph nodes","bruising easily",
+  "hot dry skin","very high body temperature","rapid heart rate","palpitations",
+  "swollen abdomen","blood in stool","mucus in stool","rectal bleeding"
+];
+
+const QUICK_SYMPTOMS = [
+  "fever","cough","headache","fatigue","nausea","vomiting",
+  "diarrhea","body aches","sore throat","runny nose","chest pain","shortness of breath",
+  "rash","dizziness","loss of appetite","joint pain","back pain","chills"
+];
+
+// ──────────────────────────────────────────────────────────
+//  INIT
+// ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  buildQuickGrid();
+  setupAutocomplete();
+  document.getElementById('symptomInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addSymptomFromInput();
+  });
+});
+
+function buildQuickGrid() {
+  const grid = document.getElementById('quickGrid');
+  QUICK_SYMPTOMS.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'quick-btn';
+    btn.textContent = s;
+    btn.onclick = () => toggleQuickSymptom(btn, s);
+    grid.appendChild(btn);
+  });
+}
+
+// ──────────────────────────────────────────────────────────
+//  AUTOCOMPLETE
+// ──────────────────────────────────────────────────────────
+function setupAutocomplete() {
+  const input = document.getElementById('symptomInput');
+  const list  = document.getElementById('autocompleteList');
+
+  input.addEventListener('input', () => {
+    const val = input.value.trim().toLowerCase();
+    if (!val) { list.classList.remove('show'); return; }
+    const matches = ALL_SYMPTOMS.filter(s => s.includes(val) && !selectedSymptoms.includes(s)).slice(0, 8);
+    if (matches.length === 0) { list.classList.remove('show'); return; }
+    list.innerHTML = matches.map(m => `<div class="ac-item" onclick="addSymptom('${m}')">${m}</div>`).join('');
+    list.classList.add('show');
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.symptom-search-wrap')) list.classList.remove('show');
+  });
+}
+
+function addSymptomFromInput() {
+  const input = document.getElementById('symptomInput');
+  const val = input.value.trim().toLowerCase();
+  if (val) { addSymptom(val); input.value = ''; }
+  document.getElementById('autocompleteList').classList.remove('show');
+}
+
+function addSymptom(s) {
+  s = s.toLowerCase().trim();
+  if (!s || selectedSymptoms.includes(s)) return;
+  selectedSymptoms.push(s);
+  document.getElementById('symptomInput').value = '';
+  document.getElementById('autocompleteList').classList.remove('show');
+  renderPills();
+  syncQuickButtons();
+}
+
+function toggleQuickSymptom(btn, s) {
+  if (selectedSymptoms.includes(s)) {
+    removeSymptom(s);
+  } else {
+    addSymptom(s);
+  }
+}
+
+function removeSymptom(s) {
+  selectedSymptoms = selectedSymptoms.filter(x => x !== s);
+  renderPills();
+  syncQuickButtons();
+}
+
+function renderPills() {
+  const container = document.getElementById('symptomPills');
+  if (selectedSymptoms.length === 0) {
+    container.innerHTML = '<span style="color:var(--text3);font-size:0.82rem;align-self:center;">Your selected symptoms will appear here…</span>';
+    return;
+  }
+  container.innerHTML = selectedSymptoms.map(s => `
+    <div class="pill">
+      ${s}
+      <button class="pill-remove" onclick="removeSymptom('${s}')" title="Remove">✕</button>
+    </div>
+  `).join('');
+}
+
+function syncQuickButtons() {
+  document.querySelectorAll('.quick-btn').forEach(btn => {
+    btn.classList.toggle('active', selectedSymptoms.includes(btn.textContent));
+  });
+}
+
+// ──────────────────────────────────────────────────────────
+//  ANALYZE
+// ──────────────────────────────────────────────────────────
+async function analyze() {
+  if (selectedSymptoms.length === 0) {
+    showToast('⚠ Please add at least one symptom.', 'warn');
+    return;
+  }
+
+  const btn = document.getElementById('analyzeBtn');
+  const loading = document.getElementById('loadingDiv');
+  const results = document.getElementById('results');
+
+  btn.disabled = true;
+  loading.classList.add('show');
+  results.classList.remove('show');
+
+  const payload = {
+    symptoms: selectedSymptoms,
+    sessionId: sessionId,
+    userId: savedUserId || null,
+    age: parseInt(document.getElementById('patientAge').value) || null,
+    gender: document.getElementById('patientGender').value || null
+  };
+
+  try {
+    // Try real backend first; fallback to local engine
+    let data;
+    try {
+      const res = await fetch(`${API_BASE}/diagnosis/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(5000)
+      });
+      const json = await res.json();
+      data = json.data;
+    } catch (netErr) {
+      // OFFLINE FALLBACK — local rule engine
+      data = localRuleEngine(payload);
+    }
+
+    renderResults(data, payload.symptoms);
+    saveToLocalHistory(payload.symptoms, data);
+
+  } catch (err) {
+    showToast('❌ Analysis failed. Please try again.', 'error');
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    loading.classList.remove('show');
+  }
+}
+
+// ──────────────────────────────────────────────────────────
+//  LOCAL RULE ENGINE (frontend fallback — mirrors Java logic)
+// ──────────────────────────────────────────────────────────
+const DISEASES_DB = [
+  { name:"Common Cold", symptoms:["runny nose","sneezing","sore throat","mild fever","cough","congestion","watery eyes","fatigue","mild headache"], required:["runny nose","sneezing"], desc:"A viral infection of the upper respiratory tract. Usually resolves within 7–10 days.", prec:["Rest adequately","Stay hydrated","Wash hands frequently","Avoid close contact","Use tissues properly"], rec:["Drink warm ginger tea or honey-lemon tea","Use saline nasal spray","Steam inhalation","Gargle with warm salt water"], sev:"LOW", spec:"General Physician", emg:false },
+  { name:"Influenza (Flu)", symptoms:["high fever","severe body aches","chills","fatigue","headache","dry cough","sore throat","runny nose","weakness"], required:["high fever","body aches"], desc:"A contagious respiratory illness caused by influenza viruses. More severe than the common cold.", prec:["Annual flu vaccine","Avoid contact with infected","Wash hands regularly","Cover mouth when coughing"], rec:["Rest and drink fluids","Take fever-reducing medications","Antiviral drugs if prescribed","Eat light nutritious food"], sev:"MEDIUM", spec:"General Physician", emg:false },
+  { name:"COVID-19", symptoms:["fever","dry cough","shortness of breath","loss of taste","loss of smell","fatigue","body aches","headache","sore throat","chills"], required:["loss of taste","loss of smell","shortness of breath"], desc:"An infectious disease caused by SARS-CoV-2. Ranges from mild to severe respiratory illness.", prec:["Isolate immediately","Wear N95 mask","Get vaccinated","Inform close contacts","Monitor oxygen levels"], rec:["Consult a physician for testing","Rest and isolate 5–10 days","Monitor oxygen saturation","Seek emergency care if breathing worsens"], sev:"HIGH", spec:"Infectious Disease Specialist", emg:true },
+  { name:"Malaria", symptoms:["high fever","chills","shivering","sweating","headache","nausea","vomiting","muscle pain","fatigue"], required:["chills","sweating"], desc:"A life-threatening disease caused by Plasmodium parasites transmitted by mosquitoes.", prec:["Use mosquito repellents","Take antimalarial prophylaxis","Eliminate standing water","Wear long sleeves"], rec:["Seek immediate medical diagnosis","Take prescribed antimalarials fully","Drink plenty of fluids","Repeat blood test after treatment"], sev:"HIGH", spec:"Infectious Disease Specialist", emg:true },
+  { name:"Dengue Fever", symptoms:["sudden high fever","severe headache","eye pain","joint pain","muscle pain","rash","nausea","vomiting","fatigue"], required:["sudden high fever","joint pain","rash"], desc:"A mosquito-borne viral infection. Severe dengue can be life-threatening.", prec:["Prevent mosquito bites","Eliminate breeding sites","Use mosquito nets","Wear protective clothing"], rec:["Seek immediate medical attention","Monitor platelet count","Stay hydrated with ORS","Avoid aspirin and ibuprofen"], sev:"HIGH", spec:"Infectious Disease Specialist", emg:true },
+  { name:"Typhoid Fever", symptoms:["sustained high fever","weakness","stomach pain","headache","loss of appetite","constipation","diarrhea","sweating"], required:["sustained high fever","stomach pain"], desc:"Bacterial infection caused by Salmonella typhi, spread through contaminated food/water.", prec:["Drink purified water","Eat well-cooked food","Maintain personal hygiene","Get typhoid vaccine"], rec:["Get blood/stool culture test","Complete full course of antibiotics","Drink fluids","Eat bland food"], sev:"HIGH", spec:"Infectious Disease Specialist", emg:true },
+  { name:"Pneumonia", symptoms:["chest pain","cough","fever","chills","difficulty breathing","fatigue","nausea","rapid breathing"], required:["chest pain","difficulty breathing","cough"], desc:"Infection that inflames air sacs in lungs, which may fill with fluid.", prec:["Get pneumococcal vaccine","Avoid smoking","Wash hands frequently"], rec:["Seek immediate medical care","Take antibiotics completely","Rest and drink warm fluids","Use humidifier"], sev:"HIGH", spec:"Pulmonologist", emg:true },
+  { name:"Asthma", symptoms:["shortness of breath","wheezing","chest tightness","coughing","difficulty breathing"], required:["wheezing","shortness of breath"], desc:"Airways narrow and swell, making breathing difficult.", prec:["Avoid triggers","Keep inhaler handy","Use air purifiers","Avoid smoke"], rec:["Take prescribed bronchodilator","Sit upright during attack","Seek emergency if inhaler fails"], sev:"MEDIUM", spec:"Pulmonologist", emg:false },
+  { name:"Hypertension", symptoms:["severe headache","dizziness","blurred vision","nausea","shortness of breath","chest pain","nosebleeds","palpitations","fatigue"], required:["severe headache","dizziness","blurred vision"], desc:"Persistently elevated blood pressure in the arteries.", prec:["Reduce salt intake","Exercise regularly","Maintain healthy weight","Quit smoking"], rec:["Monitor blood pressure","Take antihypertensives","Follow DASH diet","Seek emergency if BP above 180/120"], sev:"MEDIUM", spec:"Cardiologist", emg:false },
+  { name:"Diabetes Mellitus", symptoms:["frequent urination","excessive thirst","weight loss","extreme hunger","blurred vision","fatigue","tingling in hands and feet","slow healing wounds"], required:["frequent urination","excessive thirst"], desc:"High blood sugar due to insulin deficiency or resistance.", prec:["Monitor blood glucose","Follow diabetic diet","Exercise daily","Regular checkups"], rec:["Get fasting blood sugar and HbA1c tests","Consult endocrinologist","Follow low-GI diet","Avoid sugary foods"], sev:"MEDIUM", spec:"Endocrinologist", emg:false },
+  { name:"Gastroenteritis", symptoms:["diarrhea","vomiting","nausea","stomach cramps","fever","dehydration","loss of appetite"], required:["diarrhea","vomiting","stomach cramps"], desc:"Inflammation of stomach and intestines from viral/bacterial infection.", prec:["Wash hands","Eat freshly cooked food","Drink clean water"], rec:["Stay hydrated with ORS","Eat bland BRAT diet","Seek care if symptoms persist 3 days"], sev:"MEDIUM", spec:"Gastroenterologist", emg:false },
+  { name:"Acid Reflux / GERD", symptoms:["heartburn","chest discomfort","regurgitation","sour taste in mouth","chronic cough","bloating","nausea after eating"], required:["heartburn","regurgitation"], desc:"Stomach acid flows back into the esophagus causing irritation.", prec:["Eat smaller meals","Avoid lying down after eating","Quit smoking"], rec:["Take antacids","Avoid spicy/acidic foods","Don't eat 2-3 hours before bedtime"], sev:"LOW", spec:"Gastroenterologist", emg:false },
+  { name:"Migraine", symptoms:["severe headache","throbbing pain","nausea","vomiting","sensitivity to light","sensitivity to sound","visual disturbances","fatigue"], required:["severe headache","sensitivity to light","nausea"], desc:"Recurring moderate to severe headaches with nausea and light sensitivity.", prec:["Identify triggers","Maintain sleep schedule","Manage stress","Stay hydrated"], rec:["Take migraine medication at onset","Rest in dark quiet room","Apply cold compress","Track migraine diary"], sev:"MEDIUM", spec:"Neurologist", emg:false },
+  { name:"Urinary Tract Infection (UTI)", symptoms:["burning urination","frequent urination","cloudy urine","strong smelling urine","pelvic pain","lower back pain","blood in urine","fever"], required:["burning urination","frequent urination"], desc:"Infection in the urinary system — kidneys, bladder, or urethra.", prec:["Stay hydrated","Urinate frequently","Wipe front to back","Avoid irritants"], rec:["Get urine culture test","Take full course of antibiotics","Drink 2-3 liters of water daily"], sev:"MEDIUM", spec:"Urologist", emg:false },
+  { name:"Chickenpox", symptoms:["itchy rash","blister-like sores","fever","fatigue","loss of appetite","headache","spots all over body"], required:["itchy rash","blister-like sores"], desc:"Highly contagious viral infection causing itchy rash and blisters.", prec:["Isolate until sores crust","Get varicella vaccine","Short nails to prevent scratching"], rec:["Apply calamine lotion","Take antihistamines","Keep skin clean and dry"], sev:"MEDIUM", spec:"Dermatologist", emg:false },
+  { name:"Anemia", symptoms:["extreme fatigue","weakness","pale skin","shortness of breath","dizziness","cold hands and feet","headache","irregular heartbeat"], required:["extreme fatigue","pale skin","shortness of breath"], desc:"Lack of enough red blood cells to carry adequate oxygen.", prec:["Eat iron-rich foods","Take iron supplements","Include Vitamin C","Regular blood tests"], rec:["Get CBC blood test","Take iron/B12 supplements","Eat spinach, lentils, red meat"], sev:"MEDIUM", spec:"Hematologist", emg:false },
+  { name:"Appendicitis", symptoms:["severe abdominal pain","pain around navel","nausea","vomiting","fever","loss of appetite","abdominal bloating","rigidity of abdomen"], required:["severe abdominal pain","pain in lower right"], desc:"Inflammation of the appendix. A medical emergency.", prec:["SEEK EMERGENCY CARE IMMEDIATELY","Do not take laxatives","Do not apply heat"], rec:["GO TO EMERGENCY ROOM","Ultrasound/CT scan required","Surgical removal usually needed"], sev:"CRITICAL", spec:"Emergency Surgeon", emg:true },
+  { name:"Kidney Stones", symptoms:["severe flank pain","back pain","blood in urine","pain during urination","nausea","vomiting","frequent urination","fever and chills"], required:["severe flank pain","blood in urine"], desc:"Hard deposits of minerals that form inside kidneys.", prec:["Drink 2-3 liters of water daily","Reduce sodium intake","Limit animal protein"], rec:["Drink large amounts of water","Take prescribed pain relievers","Ultrasound/CT scan to diagnose"], sev:"HIGH", spec:"Urologist", emg:true },
+  { name:"Heart Attack", symptoms:["chest pain","chest pressure","chest tightness","pain radiating to left arm","pain radiating to jaw","shortness of breath","cold sweats","nausea","lightheadedness"], required:["chest pain","chest pressure","pain radiating to left arm"], desc:"Blockage of blood flow to the heart. LIFE-THREATENING EMERGENCY.", prec:["CALL EMERGENCY IMMEDIATELY","Chew aspirin if not allergic","Loosen tight clothing"], rec:["CALL 112/911 IMMEDIATELY","Do not drive yourself","Every minute matters"], sev:"CRITICAL", spec:"Cardiologist (Emergency)", emg:true },
+  { name:"Stroke", symptoms:["sudden numbness on one side","sudden confusion","difficulty speaking","severe headache","loss of balance","weakness on one side","facial drooping","arm weakness"], required:["facial drooping","difficulty speaking","sudden numbness"], desc:"Interruption of blood supply to the brain. CALL EMERGENCY IMMEDIATELY.", prec:["CALL EMERGENCY IMMEDIATELY","Note time symptoms started"], rec:["CALL 112/911","Remember FAST: Face-Arm-Speech-Time","Get to hospital within 4.5 hours"], sev:"CRITICAL", spec:"Neurologist (Emergency)", emg:true },
+  { name:"Heat Stroke", symptoms:["very high body temperature","hot dry skin","rapid breathing","confusion","dizziness","nausea","headache","rapid heart rate"], required:["very high body temperature","hot dry skin","confusion"], desc:"Life-threatening condition from dangerous rise in body temperature.", prec:["Stay hydrated","Avoid peak sun hours","Never leave people in hot cars"], rec:["CALL EMERGENCY SERVICES","Move to cool place","Apply ice packs to neck/armpits/groin"], sev:"CRITICAL", spec:"Emergency Medicine", emg:true },
+  { name:"Depression", symptoms:["persistent sadness","loss of interest","fatigue","sleep changes","hopelessness","worthlessness","difficulty concentrating","social withdrawal"], required:["persistent sadness","loss of interest","hopelessness"], desc:"A mood disorder causing persistent sadness. Very treatable.", prec:["Seek professional support","Maintain social connections","Exercise regularly"], rec:["Consult psychiatrist/psychologist","Consider CBT therapy","Build support network"], sev:"MEDIUM", spec:"Psychiatrist", emg:false },
+  { name:"Allergy", symptoms:["sneezing","runny nose","itchy eyes","skin rash","hives","swelling","watery eyes","nasal congestion","wheezing"], required:["itchy eyes","skin rash","hives"], desc:"Immune system response to foreign substances. Can range mild to severe.", prec:["Identify and avoid allergens","Carry antihistamines","Wear medical alert bracelet"], rec:["Take prescribed antihistamines","Seek emergency for throat swelling","Consider allergy testing"], sev:"LOW", spec:"Allergist", emg:false },
+  { name:"Sinusitis", symptoms:["facial pain","nasal congestion","headache","thick nasal discharge","reduced sense of smell","cough","fever","ear pressure","fatigue"], required:["facial pain","nasal congestion","thick nasal discharge"], desc:"Inflammation of the sinuses from infection or allergy.", prec:["Rinse nasal passages","Use humidifier","Avoid allergens and smoke"], rec:["Use saline nasal irrigation","Steam inhalation 2-3 times daily","Consult ENT if symptoms persist 10 days"], sev:"LOW", spec:"ENT Specialist", emg:false },
+  { name:"Hypothyroidism", symptoms:["fatigue","weight gain","cold intolerance","constipation","dry skin","hair loss","muscle weakness","slow heart rate","depression","memory problems"], required:["fatigue","weight gain","cold intolerance","hair loss"], desc:"Thyroid gland doesn't produce enough thyroid hormone.", prec:["Regular thyroid function tests","Consistent medication timing"], rec:["Get TSH, T3, T4 tests","Take levothyroxine as prescribed","Eat selenium-rich foods"], sev:"MEDIUM", spec:"Endocrinologist", emg:false }
+];
+
+function localRuleEngine(payload) {
+  const input = payload.symptoms.map(s => s.toLowerCase().trim());
+  const results = [];
+
+  for (const d of DISEASES_DB) {
+    const matched = [];
+    for (const ds of d.symptoms) {
+      for (const us of input) {
+        if (symptomMatch(ds, us) && !matched.includes(ds)) {
+          matched.push(ds);
+          break;
+        }
+      }
+    }
+    if (matched.length === 0) continue;
+
+    const hasRequired = d.required.some(r => matched.some(m => symptomMatch(r, m)));
+    if (!hasRequired && matched.length < 2) continue;
+
+    const base = (matched.length / d.symptoms.length) * 100;
+    const confidence = Math.min(95, base + (hasRequired ? 20 : 0));
+
+    results.push({
+      diseaseName: d.name,
+      matchScore: matched.length,
+      confidence: Math.round(confidence * 10) / 10,
+      description: d.desc,
+      matchedSymptoms: matched,
+      precautions: d.prec,
+      recommendations: d.rec,
+      severityLevel: d.sev,
+      specialistToVisit: d.spec,
+      emergencyWarning: d.emg
+    });
+  }
+
+  results.sort((a, b) => {
+    if (a.emergencyWarning !== b.emergencyWarning) return a.emergencyWarning ? -1 : 1;
+    if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+    return b.confidence - a.confidence;
+  });
+
+  const top5 = results.slice(0, 5);
+  const severity = top5.some(r => r.severityLevel === 'CRITICAL') ? 'CRITICAL'
+                 : top5.some(r => r.severityLevel === 'HIGH')     ? 'HIGH'
+                 : top5.some(r => r.severityLevel === 'MEDIUM')   ? 'MEDIUM' : 'LOW';
+
+  const seekImmediate = top5.some(r => r.emergencyWarning);
+  const advice = buildAdvice(input, severity);
+
+  return {
+    predictions: top5,
+    generalAdvice: advice,
+    overallSeverity: severity,
+    seekImmediateCare: seekImmediate,
+    disclaimer: "DISCLAIMER: This AI Healthcare Assistant is for preliminary informational purposes only. It does NOT constitute professional medical advice. Always consult a qualified healthcare provider.",
+    recordId: null
+  };
+}
+
+function symptomMatch(a, b) {
+  const na = a.toLowerCase(), nb = b.toLowerCase();
+  if (na === nb || na.includes(nb) || nb.includes(na)) return true;
+  const wa = na.split(/\s+/).filter(w => w.length > 2);
+  const wb = nb.split(/\s+/).filter(w => w.length > 2);
+  return wa.some(w => wb.some(v => w === v || w.includes(v) || v.includes(w)));
+}
+
+function buildAdvice(symptoms, severity) {
+  const advice = [];
+  if (severity === 'CRITICAL') advice.push('⚠ URGENT: Your symptoms may indicate a critical condition. Seek emergency medical care IMMEDIATELY.');
+  else if (severity === 'HIGH') advice.push('⚠ IMPORTANT: Your symptoms suggest a serious condition. Please consult a doctor today.');
+  else advice.push('Monitor your symptoms over the next 24-48 hours.');
+  advice.push('This analysis is for preliminary guidance only and does not replace professional medical diagnosis.');
+  advice.push('Stay hydrated and get adequate rest.');
+  advice.push('Keep a record of when symptoms started and their progression.');
+  if (symptoms.some(s => s.includes('fever'))) advice.push('Monitor temperature regularly. Fever above 103°F (39.4°C) requires immediate attention.');
+  if (symptoms.some(s => s.includes('breath'))) advice.push('Any difficulty breathing is serious. Seek emergency care if breathing becomes labored.');
+  return advice;
+}
+
+// ──────────────────────────────────────────────────────────
+//  RENDER RESULTS
+// ──────────────────────────────────────────────────────────
+function renderResults(data, symptoms) {
+  const results = document.getElementById('results');
+
+  // Emergency banner
+  const emgBanner = document.getElementById('emergencyBanner');
+  if (data.seekImmediateCare) {
+    emgBanner.style.display = 'flex';
+  } else {
+    emgBanner.style.display = 'none';
+  }
+
+  // Severity badge
+  const badge = document.getElementById('severityBadge');
+  badge.textContent = data.overallSeverity;
+  badge.className = `severity-badge sev-${data.overallSeverity}`;
+  const hints = { LOW:'Monitor at home', MEDIUM:'See a doctor soon', HIGH:'Seek care today', CRITICAL:'Emergency care needed' };
+  document.getElementById('severityHint').textContent = hints[data.overallSeverity] || '';
+
+  // Disease cards
+  const grid = document.getElementById('resultsGrid');
+  if (!data.predictions || data.predictions.length === 0) {
+    grid.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text3);">No matching conditions found. Try adding more symptoms.</div>';
+  } else {
+    grid.innerHTML = data.predictions.map((p, i) => buildDiseaseCard(p, i)).join('');
+  }
+
+  // Animate confidence rings after render
+  setTimeout(() => {
+    document.querySelectorAll('.ring-fg').forEach(ring => {
+      const conf = parseFloat(ring.dataset.conf);
+      const c = 2 * Math.PI * 20;
+      ring.style.strokeDashoffset = c - (conf / 100) * c;
+    });
+  }, 50);
+
+  // Advice
+  const adviceList = document.getElementById('adviceList');
+  adviceList.innerHTML = (data.generalAdvice || []).map(a => `<li>${a}</li>`).join('');
+
+  // Disclaimer
+  document.getElementById('disclaimerText').textContent = data.disclaimer;
+
+  // Show results
+  results.classList.add('show');
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildDiseaseCard(p, i) {
+  const c = 2 * Math.PI * 20;
+  const offset = c; // starts full (animates after render)
+  const sevColors = { LOW:'var(--accent3)', MEDIUM:'var(--yellow)', HIGH:'var(--orange)', CRITICAL:'var(--red)' };
+  const ringColor = sevColors[p.severityLevel] || 'var(--accent)';
+  const isEmg = p.emergencyWarning;
+
+  return `
+  <div class="disease-card" style="${isEmg ? 'border-color: rgba(248,113,113,0.35);' : ''}">
+    <div class="dc-header" onclick="toggleCard(this)">
+      <div class="dc-title-group">
+        <div class="dc-name">${isEmg ? '🚨 ' : ''}${p.diseaseName}</div>
+        <div class="dc-meta">
+          <span class="dc-match">${p.matchScore} symptom${p.matchScore !== 1 ? 's' : ''} matched</span>
+          <span class="dc-specialist">${p.specialistToVisit}</span>
+          <span class="severity-badge sev-${p.severityLevel}" style="font-size:0.68rem;padding:2px 8px;">${p.severityLevel}</span>
+        </div>
+      </div>
+      <div class="dc-confidence">
+        <div class="conf-ring">
+          <svg width="52" height="52" viewBox="0 0 52 52">
+            <circle class="ring-bg" cx="26" cy="26" r="20"/>
+            <circle class="ring-fg" cx="26" cy="26" r="20"
+              stroke="${ringColor}"
+              stroke-dasharray="${c}"
+              stroke-dashoffset="${offset}"
+              data-conf="${p.confidence}"
+              style="transition: stroke-dashoffset 1.2s ease ${i * 0.1}s;"/>
+          </svg>
+          <div class="conf-num">${p.confidence}%</div>
+        </div>
+        <div class="dc-chevron">▼</div>
+      </div>
+    </div>
+    <div class="dc-body ${i === 0 ? 'open' : ''}">
+      <p class="dc-desc">${p.description}</p>
+
+      <div class="dc-section">
+        <div class="dc-section-title">✓ Matched Symptoms</div>
+        <div class="matched-pills">
+          ${p.matchedSymptoms.map(s => `<span class="m-pill">${s}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="dc-section">
+        <div class="dc-section-title">🛡 Precautions</div>
+        <ul class="dc-list">${p.precautions.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+
+      <div class="dc-section">
+        <div class="dc-section-title">💊 Recommendations</div>
+        <ul class="dc-list">${p.recommendations.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleCard(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.dc-chevron');
+  body.classList.toggle('open');
+  chevron.classList.toggle('open');
+}
+
+// ──────────────────────────────────────────────────────────
+//  RESET
+// ──────────────────────────────────────────────────────────
+function resetAnalysis() {
+  selectedSymptoms = [];
+  renderPills();
+  syncQuickButtons();
+  document.getElementById('symptomInput').value = '';
+  document.getElementById('patientAge').value = '';
+  document.getElementById('patientGender').value = '';
+  document.getElementById('results').classList.remove('show');
+  document.querySelector('.main-card').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ──────────────────────────────────────────────────────────
+//  LOCAL HISTORY
+// ──────────────────────────────────────────────────────────
+function saveToLocalHistory(symptoms, data) {
+  const item = {
+    id: Date.now(),
+    symptoms: symptoms.join(', '),
+    diseases: (data.predictions || []).slice(0, 3).map(p => p.diseaseName).join(', '),
+    severity: data.overallSeverity,
+    date: new Date().toLocaleString()
+  };
+  diagnosisHistory.unshift(item);
+  renderHistory();
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyList');
+  if (diagnosisHistory.length === 0) {
+    container.innerHTML = '<p style="color:var(--text3);text-align:center;padding:32px 0;">No diagnoses yet.</p>';
+    return;
+  }
+
+  const sevColors = { LOW:'var(--accent3)', MEDIUM:'var(--yellow)', HIGH:'var(--orange)', CRITICAL:'var(--red)' };
+
+  container.innerHTML = diagnosisHistory.map(item => `
+    <div class="history-item">
+      <div class="history-dot" style="background:${sevColors[item.severity] || 'var(--accent)'}"></div>
+      <div class="history-content">
+        <div class="history-diseases">${item.diseases || 'No match found'}</div>
+        <div class="history-symptoms">Symptoms: ${item.symptoms}</div>
+        <div class="history-date">🕐 ${item.date} · <span class="severity-badge sev-${item.severity}" style="font-size:0.7rem;padding:2px 8px;">${item.severity}</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ──────────────────────────────────────────────────────────
+//  PROFILE
+// ──────────────────────────────────────────────────────────
+async function saveProfile() {
+  const name = document.getElementById('pfName').value.trim();
+  const email = document.getElementById('pfEmail').value.trim();
+  const age = document.getElementById('pfAge').value;
+  const gender = document.getElementById('pfGender').value;
+
+  if (!name || !email || !age || !gender) {
+    showToast('⚠ Please fill in all required fields.', 'warn'); return;
+  }
+
+  const payload = {
+    fullName: name, email, age: parseInt(age), gender,
+    bloodGroup: document.getElementById('pfBlood').value || null,
+    knownAllergies: document.getElementById('pfAllergies').value || null,
+    existingConditions: document.getElementById('pfConditions').value || null
+  };
+
+  try {
+    const res = await fetch(`${API_BASE}/users/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(4000)
+    });
+    const json = await res.json();
+    if (json.success) {
+      savedUserId = json.data.id;
+      document.getElementById('profileStatus').textContent = `✓ Saved (ID: ${savedUserId})`;
+      showToast('✓ Profile saved successfully!', 'success');
+    } else {
+      showToast('⚠ ' + (json.message || 'Could not save profile.'), 'warn');
+    }
+  } catch {
+    document.getElementById('profileStatus').textContent = '✓ Saved locally';
+    showToast('✓ Profile saved locally (backend offline).', 'info');
+  }
+}
+
+// ──────────────────────────────────────────────────────────
+//  NAVIGATION
+// ──────────────────────────────────────────────────────────
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'history') renderHistory();
+  if (id === 'tips') loadAndRenderTips();
+}
+
+// ──────────────────────────────────────────────────────────
+//  TOAST
+// ──────────────────────────────────────────────────────────
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  const icons = { success:'✅', warn:'⚠️', error:'❌', info:'ℹ️' };
+  t.textContent = (icons[type] || '') + ' ' + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ──────────────────────────────────────────────────────────
+//  HEALTH TIPS
+// ──────────────────────────────────────────────────────────
+const TIPS_DATA = [
+  {icon:'💧',category:'NUTRITION',title:'Drink Enough Water',content:'Adults need 2-3 liters of water daily. Staying well-hydrated helps kidneys function properly, maintains skin health, regulates body temperature, and prevents kidney stones. Keep a water bottle nearby as a reminder.'},
+  {icon:'😴',category:'PREVENTION',title:'Get 7-9 Hours of Sleep',content:'Quality sleep is essential for cellular repair, immune function, memory consolidation, and hormonal balance. Maintain a consistent sleep schedule and avoid screens 1 hour before bed.'},
+  {icon:'🏃',category:'EXERCISE',title:'30 Minutes of Exercise Daily',content:'Regular moderate exercise (brisk walking, cycling, swimming) reduces risk of heart disease, type 2 diabetes, depression, and certain cancers. Even 10-minute bursts throughout the day are beneficial.'},
+  {icon:'🧼',category:'HYGIENE',title:'Wash Hands Properly',content:'Wash hands with soap for at least 20 seconds before eating, after using the toilet, and after coughing or sneezing. Proper hand hygiene prevents 80% of common infections.'},
+  {icon:'🥦',category:'NUTRITION',title:'Eat More Fruits & Vegetables',content:'Aim for 5 servings of fruits and vegetables daily. They provide essential vitamins, minerals, fiber, and antioxidants that protect against chronic diseases.'},
+  {icon:'🧘',category:'MENTAL_HEALTH',title:'Manage Stress Actively',content:'Chronic stress weakens the immune system. Practice deep breathing, meditation, yoga, or progressive muscle relaxation for 10-15 minutes daily.'},
+  {icon:'🏥',category:'PREVENTION',title:'Schedule Regular Checkups',content:'Annual health screenings detect conditions like hypertension, diabetes, and high cholesterol at early, treatable stages. Prevention saves lives.'},
+  {icon:'🥗',category:'NUTRITION',title:'Limit Ultra-Processed Foods',content:'Reduce consumption of chips, sugary drinks, and packaged snacks. Cook at home using whole ingredients. High sodium and sugar increase risk of chronic disease.'},
+  {icon:'🪑',category:'EXERCISE',title:'Practice Good Posture',content:'Poor posture leads to back pain and neck strain. Keep feet flat on the floor, screen at eye level, and take a 5-minute standing break every hour.'},
+  {icon:'🧠',category:'MENTAL_HEALTH',title:'Protect Your Mental Health',content:'Mental health is as important as physical health. Talk to trusted people, set realistic goals, practice gratitude daily, and seek professional help without stigma when needed.'},
+  {icon:'🍳',category:'NUTRITION',title:"Don't Skip Breakfast",content:'A nutritious breakfast with protein and fiber stabilizes blood sugar, improves concentration, and reduces overeating later. Include eggs, whole grains, nuts, or yogurt.'},
+  {icon:'🧹',category:'HYGIENE',title:'Sanitize High-Touch Surfaces',content:'Doorknobs, phones, keyboards, and light switches harbor bacteria and viruses. Clean these surfaces with disinfectant regularly, especially during cold/flu season.'},
+  {icon:'🚫',category:'PREVENTION',title:'Limit Alcohol Consumption',content:'Excessive alcohol damages the liver, heart, and brain, and increases cancer risk. Limit to no more than 1 drink/day for women and 2/day for men.'},
+  {icon:'🚭',category:'PREVENTION',title:'Quit Smoking',content:'Smoking is the leading preventable cause of death. Within 20 minutes of quitting, your blood pressure begins to drop. Resources: call a quit line or use nicotine replacement therapy.'},
+  {icon:'👁️',category:'PREVENTION',title:'Protect Your Eyes',content:'Take a 20-20-20 break: every 20 minutes, look at something 20 feet away for 20 seconds. Use blue-light filtering glasses and get annual eye exams.'}
+];
+
+let tipsLoaded = false;
+
+function loadAndRenderTips() {
+  if (tipsLoaded) return;
+  tipsLoaded = true;
+  fetch(`${API_BASE}/admin/tips`, { signal: AbortSignal.timeout(4000) })
+    .then(r => r.json())
+    .then(j => { if (j.success && j.data.length) renderTips(j.data); else renderTips(TIPS_DATA); })
+    .catch(() => renderTips(TIPS_DATA));
+}
+
+function renderTips(tips) {
+  const catColors = {NUTRITION:'rgba(52,211,153,0.12)',EXERCISE:'rgba(56,189,248,0.12)',HYGIENE:'rgba(129,140,248,0.12)',MENTAL_HEALTH:'rgba(251,146,60,0.12)',PREVENTION:'rgba(251,191,36,0.12)'};
+  const catText   = {NUTRITION:'var(--accent3)',EXERCISE:'var(--accent)',HYGIENE:'var(--accent2)',MENTAL_HEALTH:'var(--orange)',PREVENTION:'var(--yellow)'};
+  document.getElementById('tipsContainer').innerHTML = tips.map(t => `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;transition:all 0.2s;"
+         onmouseover="this.style.transform='translateY(-2px)';this.style.borderColor='var(--border2)'"
+         onmouseout="this.style.transform='';this.style.borderColor='var(--border)'">
+      <div style="font-size:28px;margin-bottom:10px;">${t.icon}</div>
+      <div style="font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;
+                  color:${catText[t.category]||'var(--accent)'};background:${catColors[t.category]||'rgba(56,189,248,0.1)'};
+                  border-radius:8px;padding:2px 9px;display:inline-block;margin-bottom:8px;">${(t.category||'').replace('_',' ')}</div>
+      <div style="font-family:var(--font-display);font-size:1rem;color:var(--text);margin-bottom:8px;">${t.title}</div>
+      <div style="font-size:0.83rem;color:var(--text2);line-height:1.7;">${t.content}</div>
+    </div>`).join('');
+}
+
+function filterTips(cat, btn) {
+  document.querySelectorAll('#tipFilterBtns .quick-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const tips = cat === 'ALL' ? TIPS_DATA : TIPS_DATA.filter(t => t.category === cat);
+  renderTips(tips);
+}
+</script>
+</body>
+</html>

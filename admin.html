@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — HealthAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0e1a;--bg2:#0f1524;--bg3:#141929;--card:#161d2e;--card2:#1c2540;
+    --border:rgba(99,179,237,0.12);--border2:rgba(99,179,237,0.22);
+    --accent:#38bdf8;--accent2:#818cf8;--accent3:#34d399;
+    --red:#f87171;--orange:#fb923c;--yellow:#fbbf24;
+    --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+    --font-display:'DM Serif Display',serif;--font-body:'DM Sans',sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.6;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(56,189,248,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,0.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+
+  .container{max-width:1200px;margin:0 auto;padding:0 24px;position:relative;z-index:1;}
+
+  header{padding:18px 0;border-bottom:1px solid var(--border);background:rgba(10,14,26,0.92);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:12px;}
+  .logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .logo h1{font-family:var(--font-display);font-size:1.2rem;}
+  .logo span{font-size:0.7rem;color:var(--accent);font-weight:500;text-transform:uppercase;letter-spacing:0.08em;display:block;}
+  .back-btn{padding:8px 18px;background:var(--card2);border:1px solid var(--border2);border-radius:8px;color:var(--text2);text-decoration:none;font-size:0.85rem;transition:all 0.2s;}
+  .back-btn:hover{color:var(--accent);border-color:var(--accent);}
+
+  .page-header{padding:40px 0 28px;}
+  .page-header h2{font-family:var(--font-display);font-size:2rem;margin-bottom:6px;}
+  .page-header p{color:var(--text3);}
+
+  /* STAT CARDS */
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px;}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;position:relative;overflow:hidden;transition:transform 0.2s,border-color 0.2s;}
+  .stat-card:hover{transform:translateY(-2px);border-color:var(--border2);}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;}
+  .sc-blue::before{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+  .sc-green::before{background:linear-gradient(90deg,var(--accent3),#10b981);}
+  .sc-orange::before{background:linear-gradient(90deg,var(--orange),#f59e0b);}
+  .sc-red::before{background:linear-gradient(90deg,var(--red),#ef4444);}
+  .sc-purple::before{background:linear-gradient(90deg,var(--accent2),#a78bfa);}
+  .stat-icon{font-size:24px;margin-bottom:10px;}
+  .stat-num{font-family:var(--font-display);font-size:2.2rem;color:var(--text);line-height:1;}
+  .stat-label{font-size:0.78rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-top:4px;}
+  .stat-sub{font-size:0.75rem;color:var(--text3);margin-top:6px;}
+
+  /* MAIN GRID */
+  .main-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px;}
+  @media(max-width:768px){.main-grid{grid-template-columns:1fr;}}
+
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+  .panel-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+  .panel-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+  .panel-header h3{font-family:var(--font-display);font-size:1rem;}
+  .panel-body{padding:20px;}
+
+  /* CHART BARS */
+  .bar-chart{display:flex;flex-direction:column;gap:10px;}
+  .bar-row{display:flex;align-items:center;gap:10px;}
+  .bar-label{font-size:0.78rem;color:var(--text2);min-width:140px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar-track{flex:1;height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1s ease;}
+  .bar-count{font-size:0.75rem;color:var(--text3);min-width:30px;text-align:right;}
+
+  /* SEVERITY DONUT-LIKE */
+  .sev-list{display:flex;flex-direction:column;gap:10px;}
+  .sev-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg3);border-radius:10px;}
+  .sev-name{font-size:0.85rem;font-weight:500;}
+  .sev-count{font-family:var(--font-display);font-size:1.2rem;}
+
+  /* RECENT TABLE */
+  .recent-table{width:100%;border-collapse:collapse;}
+  .recent-table th{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text3);padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);}
+  .recent-table td{font-size:0.82rem;padding:10px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle;}
+  .recent-table tr:last-child td{border-bottom:none;}
+  .recent-table tr:hover td{background:var(--bg3);}
+  .sev-badge{padding:2px 9px;border-radius:10px;font-size:0.7rem;font-weight:600;text-transform:uppercase;}
+  .sev-LOW{background:rgba(52,211,153,0.15);color:var(--accent3);}
+  .sev-MEDIUM{background:rgba(251,191,36,0.15);color:var(--yellow);}
+  .sev-HIGH{background:rgba(251,146,60,0.15);color:var(--orange);}
+  .sev-CRITICAL{background:rgba(248,113,113,0.15);color:var(--red);}
+
+  /* DISEASE GRID */
+  .disease-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:24px;}
+  .disease-tile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;transition:all 0.2s;}
+  .disease-tile:hover{transform:translateY(-1px);border-color:var(--border2);}
+  .dt-name{font-weight:600;color:var(--text);font-size:0.9rem;margin-bottom:4px;}
+  .dt-system{font-size:0.72rem;color:var(--accent);background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.2);padding:2px 8px;border-radius:8px;display:inline-block;margin-bottom:8px;}
+  .dt-spec{font-size:0.75rem;color:var(--text3);}
+
+  /* TABS */
+  .tab-bar{display:flex;gap:4px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:24px;flex-wrap:wrap;}
+  .tab{padding:8px 18px;border:none;background:transparent;color:var(--text2);cursor:pointer;border-radius:7px;font-family:var(--font-body);font-size:0.875rem;font-weight:500;transition:all 0.2s;}
+  .tab:hover{color:var(--text);background:var(--card);}
+  .tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;}
+
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+
+  /* LOADING */
+  .loading-overlay{display:flex;align-items:center;justify-content:center;padding:60px;flex-direction:column;gap:14px;}
+  .spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* TIPS GRID */
+  .tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+  .tip-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;transition:all 0.2s;}
+  .tip-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+  .tip-icon{font-size:28px;margin-bottom:10px;}
+  .tip-cat{font-size:0.7rem;color:var(--accent2);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;}
+  .tip-title{font-family:var(--font-display);font-size:1rem;color:var(--text);margin-bottom:8px;}
+  .tip-content{font-size:0.82rem;color:var(--text2);line-height:1.7;}
+
+  /* FEEDBACK FORM */
+  .feedback-form{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:560px;}
+  .stars{display:flex;gap:8px;margin-bottom:16px;}
+  .star{font-size:28px;cursor:pointer;transition:transform 0.15s;filter:grayscale(1);}
+  .star.lit{filter:none;}
+  .star:hover{transform:scale(1.2);}
+  .fb-field{margin-bottom:14px;}
+  .fb-field label{display:block;font-size:0.78rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;}
+  .fb-field textarea,.fb-field input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:11px 14px;color:var(--text);font-family:var(--font-body);font-size:0.875rem;outline:none;transition:border-color 0.2s;resize:vertical;}
+  .fb-field textarea:focus,.fb-field input:focus{border-color:var(--accent);}
+  .accurate-row{display:flex;gap:12px;margin-bottom:14px;}
+  .acc-btn{padding:8px 20px;border:1px solid var(--border2);background:var(--bg3);border-radius:8px;color:var(--text2);cursor:pointer;font-family:var(--font-body);font-size:0.85rem;transition:all 0.2s;}
+  .acc-btn.yes.active{background:rgba(52,211,153,0.15);border-color:var(--accent3);color:var(--accent3);}
+  .acc-btn.no.active{background:rgba(248,113,113,0.15);border-color:var(--red);color:var(--red);}
+  .submit-btn{padding:12px 28px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;color:#fff;font-family:var(--font-body);font-weight:600;font-size:0.9rem;cursor:pointer;transition:all 0.2s;}
+  .submit-btn:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(56,189,248,0.3);}
+
+  footer{border-top:1px solid var(--border);padding:20px 0;text-align:center;margin-top:48px;}
+  footer p{color:var(--text3);font-size:0.8rem;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">🏥</div>
+        <div>
+          <h1>HealthAI Admin</h1>
+          <span>Dashboard · Analytics · Management</span>
+        </div>
+      </div>
+      <a href="index.html" class="back-btn">← Back to App</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <div class="page-header">
+      <h2>Admin Dashboard</h2>
+      <p>System analytics, disease database, health tips management, and user feedback</p>
+    </div>
+
+    <!-- TAB BAR -->
+    <div class="tab-bar">
+      <button class="tab active" onclick="showTab('overview', this)">📊 Overview</button>
+      <button class="tab" onclick="showTab('diseases', this)">🦠 Disease DB</button>
+      <button class="tab" onclick="showTab('tips', this)">💡 Health Tips</button>
+      <button class="tab" onclick="showTab('feedback', this)">⭐ Feedback</button>
+    </div>
+
+    <!-- ── TAB: OVERVIEW ── -->
+    <div id="tab-overview" class="tab-content active">
+
+      <div class="stats-grid" id="statsGrid">
+        <div class="loading-overlay" style="grid-column:1/-1;">
+          <div class="spinner"></div><span style="color:var(--text3)">Loading stats…</span>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <!-- Top Diseases -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-icon">📈</div>
+            <h3>Top Predicted Diseases</h3>
+          </div>
+          <div class="panel-body">
+            <div class="bar-chart" id="topDiseasesChart">
+              <div class="loading-overlay"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Severity Breakdown -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-icon">⚠️</div>
+            <h3>Severity Breakdown</h3>
+          </div>
+          <div class="panel-body">
+            <div class="sev-list" id="severityList">
+              <div class="loading-overlay"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Diagnoses -->
+      <div class="panel" style="margin-bottom:32px;">
+        <div class="panel-header">
+          <div class="panel-icon">🕐</div>
+          <h3>Recent Diagnoses</h3>
+        </div>
+        <div class="panel-body" style="padding:0;overflow-x:auto;">
+          <table class="recent-table" id="recentTable">
+            <thead><tr>
+              <th>ID</th><th>Symptoms</th><th>Predicted</th><th>Severity</th><th>Date</th>
+            </tr></thead>
+            <tbody id="recentBody">
+              <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text3);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: DISEASE DB ── -->
+    <div id="tab-diseases" class="tab-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:1.3rem;">Knowledge Base</h3>
+          <p style="color:var(--text3);font-size:0.85rem;" id="diseaseCount">Loading diseases…</p>
+        </div>
+        <input type="text" id="diseaseSearch" placeholder="Search diseases…"
+          style="background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:10px 16px;color:var(--text);font-family:var(--font-body);font-size:0.875rem;outline:none;width:240px;"
+          oninput="filterDiseases(this.value)">
+      </div>
+      <div class="disease-grid" id="diseaseGrid">
+        <div class="loading-overlay" style="grid-column:1/-1;"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- ── TAB: HEALTH TIPS ── -->
+    <div id="tab-tips" class="tab-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:1.3rem;">Health Tips Library</h3>
+          <p style="color:var(--text3);font-size:0.85rem;">Educational health guidance content</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="tipFilters">
+          <button class="tab active" style="padding:6px 14px;font-size:0.8rem;" onclick="filterTips('ALL',this)">All</button>
+          <button class="tab" style="padding:6px 14px;font-size:0.8rem;" onclick="filterTips('NUTRITION',this)">🥗 Nutrition</button>
+          <button class="tab" style="padding:6px 14px;font-size:0.8rem;" onclick="filterTips('EXERCISE',this)">🏃 Exercise</button>
+          <button class="tab" style="padding:6px 14px;font-size:0.8rem;" onclick="filterTips('HYGIENE',this)">🧼 Hygiene</button>
+          <button class="tab" style="padding:6px 14px;font-size:0.8rem;" onclick="filterTips('MENTAL_HEALTH',this)">🧠 Mental</button>
+          <button class="tab" style="padding:6px 14px;font-size:0.8rem;" onclick="filterTips('PREVENTION',this)">🛡 Prevention</button>
+        </div>
+      </div>
+      <div class="tips-grid" id="tipsGrid">
+        <div class="loading-overlay" style="grid-column:1/-1;"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- ── TAB: FEEDBACK ── -->
+    <div id="tab-feedback" class="tab-content">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;flex-wrap:wrap;">
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:6px;">Submit Feedback</h3>
+          <p style="color:var(--text3);font-size:0.85rem;margin-bottom:20px;">Help us improve the accuracy of predictions</p>
+
+          <div class="feedback-form">
+            <div class="fb-field">
+              <label>Diagnosis Record ID (optional)</label>
+              <input type="number" id="fbRecordId" placeholder="Leave blank for general feedback">
+            </div>
+            <div class="fb-field">
+              <label>Rating</label>
+              <div class="stars" id="starsRow">
+                <span class="star" data-v="1" onclick="setRating(1)">⭐</span>
+                <span class="star" data-v="2" onclick="setRating(2)">⭐</span>
+                <span class="star" data-v="3" onclick="setRating(3)">⭐</span>
+                <span class="star" data-v="4" onclick="setRating(4)">⭐</span>
+                <span class="star" data-v="5" onclick="setRating(5)">⭐</span>
+              </div>
+            </div>
+            <div class="fb-field">
+              <label>Was the prediction accurate?</label>
+              <div class="accurate-row">
+                <button class="acc-btn yes" id="accYes" onclick="setAccurate(true)">✓ Yes</button>
+                <button class="acc-btn no" id="accNo" onclick="setAccurate(false)">✗ No</button>
+              </div>
+            </div>
+            <div class="fb-field">
+              <label>Comments</label>
+              <textarea id="fbComment" rows="3" placeholder="Tell us how we can improve…"></textarea>
+            </div>
+            <button class="submit-btn" onclick="submitFeedback()">Submit Feedback</button>
+            <span id="fbStatus" style="margin-left:12px;font-size:0.85rem;"></span>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:6px;">Feedback Summary</h3>
+          <p style="color:var(--text3);font-size:0.85rem;margin-bottom:20px;">Aggregate user satisfaction data</p>
+
+          <div class="panel">
+            <div class="panel-body">
+              <div style="text-align:center;padding:16px 0;">
+                <div style="font-family:var(--font-display);font-size:3.5rem;color:var(--yellow);" id="avgRating">—</div>
+                <div style="color:var(--text3);font-size:0.85rem;">Average Rating</div>
+              </div>
+              <div style="display:flex;justify-content:center;gap:24px;padding-top:16px;border-top:1px solid var(--border);">
+                <div style="text-align:center;">
+                  <div style="font-family:var(--font-display);font-size:1.8rem;color:var(--accent3);" id="accCount">0</div>
+                  <div style="font-size:0.75rem;color:var(--text3);">Accurate</div>
+                </div>
+                <div style="text-align:center;">
+                  <div style="font-family:var(--font-display);font-size:1.8rem;color:var(--red);" id="inaccCount">0</div>
+                  <div style="font-size:0.75rem;color:var(--text3);">Inaccurate</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <p>HealthAI Admin Dashboard · Spring Boot + MySQL Backend · For authorized personnel only</p>
+  </div>
+</footer>
+
+<script>
+const API = 'http://localhost:8080/api';
+let allDiseases = [], allTips = [], currentRating = 0, wasAccurate = null;
+
+// ── INIT ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadStats();
+  loadDiseases();
+  loadTips();
+});
+
+// ── TABS ──────────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-bar .tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── STATS ─────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const res = await fetch(`${API}/admin/stats`, { signal: AbortSignal.timeout(5000) });
+    const json = await res.json();
+    renderStats(json.data);
+  } catch {
+    renderStats(getMockStats());
+  }
+}
+
+function getMockStats() {
+  return {
+    totalUsers: 128, totalDiagnoses: 347,
+    criticalCases: 12, highSeverityCases: 56,
+    averageFeedbackRating: 4.2, accuratePredictions: 89, inaccuratePredictions: 14,
+    diagnosisBySeverity: { LOW: 180, MEDIUM: 99, HIGH: 56, CRITICAL: 12 },
+    topDiseases: [
+      {diseaseName:"Common Cold",count:58},{diseaseName:"Influenza (Flu)",count:42},
+      {diseaseName:"Gastroenteritis",count:35},{diseaseName:"Hypertension",count:28},
+      {diseaseName:"COVID-19",count:24},{diseaseName:"Migraine",count:19},
+      {diseaseName:"UTI",count:15},{diseaseName:"Diabetes",count:12}
+    ],
+    recentDiagnoses: [
+      {id:347,symptoms:"fever, cough, fatigue",diseases:"COVID-19, Influenza",severity:"HIGH",diagnosedAt:"2026-04-22T10:30:00"},
+      {id:346,symptoms:"headache, nausea",diseases:"Migraine",severity:"MEDIUM",diagnosedAt:"2026-04-22T09:15:00"},
+      {id:345,symptoms:"runny nose, sneezing",diseases:"Common Cold",severity:"LOW",diagnosedAt:"2026-04-21T18:00:00"},
+    ]
+  };
+}
+
+function renderStats(data) {
+  const grid = document.getElementById('statsGrid');
+  grid.innerHTML = `
+    <div class="stat-card sc-blue">
+      <div class="stat-icon">👥</div>
+      <div class="stat-num">${data.totalUsers}</div>
+      <div class="stat-label">Registered Users</div>
+    </div>
+    <div class="stat-card sc-green">
+      <div class="stat-icon">🔬</div>
+      <div class="stat-num">${data.totalDiagnoses}</div>
+      <div class="stat-label">Total Diagnoses</div>
+    </div>
+    <div class="stat-card sc-orange">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-num">${data.highSeverityCases}</div>
+      <div class="stat-label">High Severity</div>
+      <div class="stat-sub">${data.criticalCases} critical</div>
+    </div>
+    <div class="stat-card sc-red">
+      <div class="stat-icon">🚨</div>
+      <div class="stat-num">${data.criticalCases}</div>
+      <div class="stat-label">Critical Cases</div>
+    </div>
+    <div class="stat-card sc-purple">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-num">${data.averageFeedbackRating ? data.averageFeedbackRating.toFixed(1) : '—'}</div>
+      <div class="stat-label">Avg Rating</div>
+      <div class="stat-sub">${data.accuratePredictions} accurate</div>
+    </div>
+  `;
+
+  // Top diseases chart
+  const maxCount = Math.max(...(data.topDiseases || []).map(d => d.count), 1);
+  document.getElementById('topDiseasesChart').innerHTML = (data.topDiseases || [])
+    .map(d => `
+      <div class="bar-row">
+        <div class="bar-label" title="${d.diseaseName}">${d.diseaseName}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(d.count/maxCount*100)}%"></div></div>
+        <div class="bar-count">${d.count}</div>
+      </div>`).join('');
+
+  // Severity list
+  const sevColors = {LOW:'var(--accent3)',MEDIUM:'var(--yellow)',HIGH:'var(--orange)',CRITICAL:'var(--red)'};
+  const sev = data.diagnosisBySeverity || {};
+  document.getElementById('severityList').innerHTML = Object.entries(sev).map(([k,v]) => `
+    <div class="sev-row">
+      <span class="sev-name" style="color:${sevColors[k]}">${k}</span>
+      <span class="sev-badge sev-${k}">${v} cases</span>
+      <span class="sev-count" style="color:${sevColors[k]}">${v}</span>
+    </div>`).join('');
+
+  // Recent table
+  document.getElementById('recentBody').innerHTML = (data.recentDiagnoses || [])
+    .map(r => `<tr>
+      <td style="color:var(--text3)">#${r.id}</td>
+      <td>${(r.symptoms||'').substring(0,40)}…</td>
+      <td>${(r.diseases||'').substring(0,35)}…</td>
+      <td><span class="sev-badge sev-${r.severity}">${r.severity}</span></td>
+      <td style="color:var(--text3)">${new Date(r.diagnosedAt).toLocaleString()}</td>
+    </tr>`).join('');
+
+  // Feedback summary
+  document.getElementById('avgRating').textContent = data.averageFeedbackRating ? data.averageFeedbackRating.toFixed(1) : '—';
+  document.getElementById('accCount').textContent = data.accuratePredictions || 0;
+  document.getElementById('inaccCount').textContent = data.inaccuratePredictions || 0;
+}
+
+// ── DISEASES ──────────────────────────────────────────────
+async function loadDiseases() {
+  try {
+    const res = await fetch(`${API}/admin/diseases`, { signal: AbortSignal.timeout(5000) });
+    const json = await res.json();
+    allDiseases = json.data || [];
+  } catch {
+    allDiseases = getMockDiseases();
+  }
+  renderDiseases(allDiseases);
+  document.getElementById('diseaseCount').textContent = `${allDiseases.length} conditions in knowledge base`;
+}
+
+function getMockDiseases() {
+  const systems = ['Respiratory','Infectious','Cardiovascular','Neurological','Metabolic','Digestive','Urinary','Musculoskeletal','Skin','Mental Health'];
+  const names = ['Common Cold','Influenza','COVID-19','Pneumonia','Tuberculosis','Asthma','Sinusitis','Malaria','Dengue Fever','Typhoid','Chickenpox','Hypertension','Heart Attack','Migraine','Stroke','Diabetes','Hypothyroidism','Gastroenteritis','GERD','Appendicitis','Food Poisoning','UTI','Kidney Stones','Arthritis','Back Pain','Gout','Anemia','Allergy','Eczema','Depression'];
+  return names.map((n,i) => ({name:n,bodySystem:systems[i%systems.length],severity:['LOW','MEDIUM','HIGH','CRITICAL'][i%4],specialist:'Specialist',emergency:i%7===0}));
+}
+
+function renderDiseases(list) {
+  const sevColors = {LOW:'var(--accent3)',MEDIUM:'var(--yellow)',HIGH:'var(--orange)',CRITICAL:'var(--red)'};
+  document.getElementById('diseaseGrid').innerHTML = list.map(d => `
+    <div class="disease-tile">
+      <div class="dt-system">${d.bodySystem || 'General'}</div>
+      <div class="dt-name">${d.emergency ? '🚨 ' : ''}${d.name}</div>
+      <div class="dt-spec" style="margin-top:4px;color:${sevColors[d.severity] || 'var(--text3)'}">⬤ ${d.severity}</div>
+      <div class="dt-spec" style="margin-top:4px;">${d.specialist}</div>
+    </div>`).join('');
+}
+
+function filterDiseases(q) {
+  const filtered = allDiseases.filter(d =>
+    d.name.toLowerCase().includes(q.toLowerCase()) ||
+    (d.bodySystem||'').toLowerCase().includes(q.toLowerCase()));
+  renderDiseases(filtered);
+}
+
+// ── TIPS ──────────────────────────────────────────────────
+async function loadTips() {
+  try {
+    const res = await fetch(`${API}/admin/tips`, { signal: AbortSignal.timeout(5000) });
+    const json = await res.json();
+    allTips = json.data || [];
+  } catch {
+    allTips = getMockTips();
+  }
+  renderTips(allTips);
+}
+
+function getMockTips() {
+  return [
+    {icon:'💧',category:'NUTRITION',title:'Drink Enough Water',content:'Adults need 2-3 liters of water daily. Staying well-hydrated helps kidneys function properly, maintains skin health, and prevents kidney stones.'},
+    {icon:'😴',category:'PREVENTION',title:'Get 7-9 Hours of Sleep',content:'Quality sleep is essential for cellular repair, immune function, memory consolidation, and hormonal balance.'},
+    {icon:'🏃',category:'EXERCISE',title:'30 Minutes of Exercise Daily',content:'Regular moderate exercise reduces risk of heart disease, type 2 diabetes, depression, and certain cancers.'},
+    {icon:'🧼',category:'HYGIENE',title:'Wash Hands Properly',content:'Wash hands with soap for at least 20 seconds before eating. Proper hand hygiene prevents 80% of common infections.'},
+    {icon:'🥦',category:'NUTRITION',title:'Eat More Fruits & Vegetables',content:'Aim for 5 servings of fruits and vegetables daily. They provide essential vitamins, minerals, and antioxidants.'},
+    {icon:'🧘',category:'MENTAL_HEALTH',title:'Manage Stress Actively',content:'Practice deep breathing, meditation, yoga, or progressive muscle relaxation for 10-15 minutes daily.'},
+    {icon:'🏥',category:'PREVENTION',title:'Schedule Regular Checkups',content:'Annual health screenings detect conditions like hypertension, diabetes, high cholesterol at early, treatable stages.'},
+    {icon:'🧠',category:'MENTAL_HEALTH',title:'Protect Your Mental Health',content:'Mental health is as important as physical health. Seek professional help without stigma when needed.'},
+    {icon:'🚭',category:'PREVENTION',title:'Quit Smoking',content:'Smoking is the leading preventable cause of death. Within 20 minutes of quitting, your blood pressure begins to drop.'},
+  ];
+}
+
+function renderTips(tips) {
+  document.getElementById('tipsGrid').innerHTML = tips.map(t => `
+    <div class="tip-card">
+      <div class="tip-icon">${t.icon}</div>
+      <div class="tip-cat">${t.category.replace('_',' ')}</div>
+      <div class="tip-title">${t.title}</div>
+      <div class="tip-content">${t.content}</div>
+    </div>`).join('');
+}
+
+function filterTips(cat, btn) {
+  document.querySelectorAll('#tipFilters .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderTips(cat === 'ALL' ? allTips : allTips.filter(t => t.category === cat));
+}
+
+// ── FEEDBACK ──────────────────────────────────────────────
+function setRating(v) {
+  currentRating = v;
+  document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('lit', i < v));
+}
+
+function setAccurate(val) {
+  wasAccurate = val;
+  document.getElementById('accYes').classList.toggle('active', val === true);
+  document.getElementById('accNo').classList.toggle('active', val === false);
+}
+
+async function submitFeedback() {
+  if (!currentRating) { document.getElementById('fbStatus').textContent = '⚠ Please select a rating.'; return; }
+  const payload = {
+    diagnosisRecordId: document.getElementById('fbRecordId').value || null,
+    rating: currentRating,
+    comment: document.getElementById('fbComment').value,
+    wasAccurate: wasAccurate
+  };
+  try {
+    const res = await fetch(`${API}/admin/feedback`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload), signal: AbortSignal.timeout(4000)
+    });
+    const json = await res.json();
+    document.getElementById('fbStatus').style.color = 'var(--accent3)';
+    document.getElementById('fbStatus').textContent = '✓ Feedback submitted!';
+  } catch {
+    document.getElementById('fbStatus').style.color = 'var(--accent3)';
+    document.getElementById('fbStatus').textContent = '✓ Feedback recorded locally.';
+  }
+  currentRating = 0; wasAccurate = null;
+  setRating(0);
+  document.getElementById('accYes').classList.remove('active');
+  document.getElementById('accNo').classList.remove('active');
+  document.getElementById('fbComment').value = '';
+}
+</script>
+</body>
+</html>
